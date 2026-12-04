@@ -9,6 +9,11 @@ interface SearchableSecret {
   words: string[];
 }
 
+export interface HighlightSegment {
+  text: string;
+  match: boolean;
+}
+
 export function normalizeText(value: string): string {
   return value
     .normalize('NFD')
@@ -16,6 +21,75 @@ export function normalizeText(value: string): string {
     .replace(/đ/g, 'd')
     .replace(/Đ/g, 'D')
     .toLowerCase();
+}
+
+export function highlightTitle(title: string, query: string): HighlightSegment[] {
+  const normalizedQuery = normalizeText(query).trim();
+  if (!normalizedQuery) {
+    return [{ text: title, match: false }];
+  }
+
+  const tokens = Array.from(new Set(normalizedQuery.split(/\s+/).filter(Boolean)));
+  if (tokens.length === 0) {
+    return [{ text: title, match: false }];
+  }
+
+  let normalized = '';
+  const origStartMap: number[] = [];
+  const origEndMap: number[] = [];
+
+  for (let i = 0; i < title.length; i++) {
+    const ch = title[i];
+    const normCh = normalizeText(ch);
+    for (let j = 0; j < normCh.length; j++) {
+      normalized += normCh[j];
+      origStartMap.push(i);
+      origEndMap.push(i + 1);
+    }
+  }
+
+  const matchedChars = new Array<boolean>(title.length).fill(false);
+  let hasAnyMatch = false;
+
+  for (const token of tokens) {
+    let searchFrom = 0;
+    while (searchFrom < normalized.length) {
+      const idx = normalized.indexOf(token, searchFrom);
+      if (idx === -1) {
+        break;
+      }
+      const startOrig = origStartMap[idx];
+      const endOrig = origEndMap[idx + token.length - 1];
+      for (let k = startOrig; k < endOrig; k++) {
+        matchedChars[k] = true;
+      }
+      hasAnyMatch = true;
+      searchFrom = idx + token.length;
+    }
+  }
+
+  if (!hasAnyMatch) {
+    return [{ text: title, match: false }];
+  }
+
+  const segments: HighlightSegment[] = [];
+  let currentMatch = matchedChars[0];
+  let buffer = '';
+
+  for (let i = 0; i < title.length; i++) {
+    if (matchedChars[i] === currentMatch) {
+      buffer += title[i];
+    } else {
+      segments.push({ text: buffer, match: currentMatch });
+      currentMatch = matchedChars[i];
+      buffer = title[i];
+    }
+  }
+  if (buffer) {
+    segments.push({ text: buffer, match: currentMatch });
+  }
+
+  return segments;
 }
 
 function isWordSubsequence(token: string, word: string): boolean {

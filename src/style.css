@@ -1,4 +1,42 @@
 @import "tailwindcss";
+@import "./styles/tokens.css";
+
+@theme {
+  --color-surface: var(--sk-surface);
+  --color-surface-elevated: var(--sk-surface-elevated);
+  --color-surface-active: var(--sk-surface-active);
+  --color-surface-subtle: var(--sk-surface-subtle);
+  --color-on-surface: var(--sk-on-surface);
+  --color-on-surface-active: var(--sk-on-surface-active);
+  --color-on-surface-subtle: var(--sk-on-surface-subtle);
+  --color-on-surface-muted: var(--sk-on-surface-muted);
+  --color-primary: var(--sk-primary);
+  --color-on-primary: var(--sk-on-primary);
+  --color-accent: var(--sk-accent);
+  --color-outline: var(--sk-outline);
+  --color-outline-subtle: var(--sk-outline-subtle);
+  --color-success: var(--sk-success);
+  --color-warning: var(--sk-warning);
+  --color-error: var(--sk-error);
+  --color-type-password: var(--sk-type-password);
+  --color-type-conn: var(--sk-type-conn);
+  --color-type-env: var(--sk-type-env);
+  --color-type-note: var(--sk-type-note);
+  --font-sans: "Segoe UI Variable", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", monospace;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-window: var(--sk-shadow-window);
+}
+
+@utility duration-fast {
+  transition-duration: 80ms;
+}
+
+@utility duration-view {
+  transition-duration: 100ms;
+}
 
 html,
 body,
@@ -10,7 +48,8 @@ body,
   padding: 0;
   overflow: hidden;
   user-select: none;
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
 input,
@@ -18,19 +57,27 @@ textarea {
   user-select: text;
 }
 
+.secret-masked {
+  -webkit-text-security: disc;
+}
+
+.palette-scroll::-webkit-scrollbar,
 ::-webkit-scrollbar {
   width: 6px;
 }
 
+.palette-scroll::-webkit-scrollbar-track,
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 
+.palette-scroll::-webkit-scrollbar-thumb,
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.25);
+  background: var(--sk-outline);
   border-radius: 9999px;
 }
 
+.palette-scroll::-webkit-scrollbar-thumb:hover,
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.4);
+  background: var(--sk-on-surface-muted);
 }
